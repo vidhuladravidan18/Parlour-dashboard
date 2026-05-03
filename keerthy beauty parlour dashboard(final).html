@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Keerthy's Beauty Parlour Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-light: #ffe4ef;
+    --pink-soft: #ffb6d3;
+    --pink-med: #f472b6;
+    --pink-dark: #be185d;
+    --pink-deep: #831843;
+    --pink-pale: #fdf2f8;
+    --rose: #f9a8d4;
+    --white: #fff;
+    --text-dark: #3b0a24;
+    --text-mid: #6b2142;
+    --shadow: 0 4px 24px rgba(190,24,93,0.10);
+    --shadow-lg: 0 8px 40px rgba(190,24,93,0.18);
+    --radius: 16px;
+    --sidebar-w: 230px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #fdf2f8 0%, #ffe4ef 100%); min-height: 100vh; color: var(--text-dark); }
+
+  /* ===== LOGIN PAGE ===== */
+  #login-page {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(135deg, var(--pink-deep) 0%, var(--pink-dark) 50%, var(--pink-med) 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 420px;
+    max-width: 95vw;
+    box-shadow: 0 24px 80px rgba(131,24,67,0.35);
+    text-align: center;
+    border-top: 6px solid var(--pink-med);
+  }
+  .login-logo { font-size: 3.5rem; margin-bottom: 8px; }
+  .login-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--pink-deep); margin-bottom: 4px; }
+  .login-sub { color: var(--text-mid); font-size: 0.85rem; margin-bottom: 32px; letter-spacing: 1px; }
+  .login-field { margin-bottom: 18px; text-align: left; }
+  .login-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--pink-dark); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .login-field input { width: 100%; padding: 12px 16px; border: 2px solid var(--pink-soft); border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 0.97rem; outline: none; background: var(--pink-pale); transition: border 0.2s; }
+  .login-field input:focus { border-color: var(--pink-dark); background: #fff; }
+  .login-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--pink-dark), var(--pink-deep)); color: #fff; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 8px; letter-spacing: 0.5px; }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(190,24,93,0.35); }
+  .login-err { color: #dc2626; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+  /* ===== TOPBAR ===== */
+  .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 64px; background: linear-gradient(90deg, var(--pink-deep) 0%, var(--pink-dark) 60%, var(--pink-med) 100%); display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 16px; box-shadow: 0 4px 20px rgba(131,24,67,0.3); }
+  .logo-area { display: flex; align-items: center; gap: 12px; }
+  .logo-svg { width: 44px; height: 44px; }
+  .brand-name { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.35rem; font-weight: 700; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .brand-sub { color: var(--rose); font-size: 0.72rem; font-weight: 400; letter-spacing: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 20px; }
+  #clock { color: #fff; font-size: 1.05rem; font-weight: 600; letter-spacing: 1px; background: rgba(255,255,255,0.12); padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); min-width: 200px; text-align: center; }
+  .top-badge { background: var(--pink-med); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer; transition: background 0.2s; position: relative; }
+  .top-badge:hover { background: var(--rose); }
+  .notif-count { position: absolute; top: -4px; right: -4px; background: #ef4444; color: #fff; font-size: 0.65rem; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--pink-dark); }
+
+  /* ===== LAYOUT ===== */
+  .main-layout { display: flex; margin-top: 64px; min-height: calc(100vh - 64px); }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar { width: var(--sidebar-w); background: linear-gradient(180deg, var(--pink-deep) 0%, var(--pink-dark) 100%); min-height: calc(100vh - 64px); position: fixed; left: 0; top: 64px; bottom: 0; display: flex; flex-direction: column; padding: 24px 0 16px; box-shadow: 4px 0 24px rgba(131,24,67,0.18); overflow-y: auto; z-index: 90; }
+  .sidebar-section-label { color: var(--rose); font-size: 0.68rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; padding: 14px 20px 6px; }
+  .sidebar-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 20px; background: none; border: none; color: #fce7f3; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border-left: 3px solid transparent; text-align: left; }
+  .sidebar-btn .icon { font-size: 1.2rem; width: 24px; text-align: center; }
+  .sidebar-btn:hover, .sidebar-btn.active { background: rgba(255,255,255,0.12); color: #fff; border-left-color: var(--rose); }
+  .sidebar-divider { height: 1px; background: rgba(255,255,255,0.12); margin: 10px 20px; }
+  .sidebar-bottom { margin-top: auto; padding: 16px 0 0; border-top: 1px solid rgba(255,255,255,0.12); }
+
+  /* ===== CONTENT ===== */
+  .content { margin-left: var(--sidebar-w); flex: 1; padding: 28px; min-height: calc(100vh - 64px); }
+
+  /* ===== CARDS ===== */
+  .card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; border: 1px solid #fce7f3; }
+  .card-header { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--pink-deep); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--pink-light); padding-bottom: 12px; }
+
+  /* ===== DASHBOARD STAT CARDS ===== */
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; }
+  .stat-card { color: #fff; border-radius: var(--radius); padding: 22px; text-align: center; box-shadow: var(--shadow-lg); cursor: default; transition: transform 0.2s; }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-card.appt { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+  .stat-card.customers { background: linear-gradient(135deg, #be185d, #831843); }
+  .stat-card.revenue { background: linear-gradient(135deg, #059669, #065f46); }
+  .stat-card.services { background: linear-gradient(135deg, #d97706, #92400e); }
+  .stat-card .stat-icon { font-size: 2rem; margin-bottom: 6px; }
+  .stat-card .stat-val { font-size: 1.8rem; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .stat-card .stat-label { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; }
+
+  /* ===== FORMS ===== */
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--pink-dark); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--pink-soft); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: var(--text-dark); background: var(--pink-pale); outline: none; transition: border 0.2s; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--pink-dark); background: #fff; }
+  .form-row textarea { min-height: 70px; resize: vertical; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .btn-pink { background: linear-gradient(135deg, var(--pink-dark), var(--pink-deep)); color: #fff; border: none; border-radius: 10px; padding: 11px 28px; font-family: 'Nunito', sans-serif; font-size: 0.97rem; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; }
+  .btn-pink:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(190,24,93,0.3); }
+  .btn-outline { background: none; border: 2px solid var(--pink-dark); color: var(--pink-dark); border-radius: 10px; padding: 9px 22px; font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { background: var(--pink-light); }
+  .btn-sm { padding: 6px 14px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-green { background: linear-gradient(135deg, #059669, #065f46); color: #fff; border: none; border-radius: 10px; padding: 11px 22px; font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-green:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(5,150,105,0.3); }
+
+  /* ===== CUSTOMER LIST ===== */
+  .customer-list { display: flex; flex-direction: column; gap: 10px; }
+  .customer-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 12px; background: var(--pink-pale); border: 1.5px solid var(--pink-light); cursor: pointer; transition: all 0.2s; }
+  .customer-item:hover { background: var(--pink-light); border-color: var(--pink-soft); }
+  .customer-item.vip-customer { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1.5px solid #6ee7b7; }
+  .customer-item.vip-customer:hover { background: #d1fae5; }
+  .cust-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--pink-dark), var(--pink-med)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+  .cust-avatar.vip-avatar { background: linear-gradient(135deg, #059669, #10b981); }
+  .cust-info { flex: 1; margin-left: 12px; }
+  .cust-name { font-weight: 700; font-size: 0.97rem; color: var(--text-dark); }
+  .cust-name.vip-name { color: #065f46; }
+  .cust-phone { font-size: 0.78rem; color: var(--text-mid); }
+  .cust-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+  .badge-vip { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+  .badge-regular { background: var(--pink-light); color: var(--pink-dark); }
+
+  /* ===== SERVICE CARDS ===== */
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+  .service-card { background: linear-gradient(135deg, #fff 0%, var(--pink-pale) 100%); border: 2px solid var(--pink-light); border-radius: 14px; padding: 20px 14px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+  .service-card:hover { border-color: var(--pink-med); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .service-card.selected { border-color: var(--pink-dark); background: linear-gradient(135deg, var(--pink-light), #fff); box-shadow: 0 0 0 3px rgba(190,24,93,0.2); }
+  .service-icon { font-size: 2rem; margin-bottom: 8px; }
+  .service-name { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 4px; }
+  .service-price { font-size: 0.8rem; color: var(--pink-dark); font-weight: 600; }
+  .svc-check { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; background: var(--pink-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; display: none; }
+  .service-card.selected .svc-check { display: flex; }
+
+  /* ===== APPOINTMENT LIST ===== */
+  .appt-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 12px; background: var(--pink-pale); border-left: 4px solid var(--pink-med); margin-bottom: 10px; }
+  .appt-item.completed { border-left-color: #10b981; background: #f0fdf4; }
+  .appt-item.waiting { border-left-color: #f59e0b; background: #fffbeb; }
+  .appt-time { font-weight: 700; color: var(--pink-dark); font-size: 0.9rem; min-width: 70px; }
+  .appt-details .appt-name { font-weight: 700; color: var(--text-dark); }
+  .appt-details .appt-svc { font-size: 0.82rem; color: var(--text-mid); }
+  .status-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .status-completed { background: #d1fae5; color: #065f46; }
+  .status-waiting { background: #fef3c7; color: #92400e; }
+
+  /* ===== HISTORY TABLE ===== */
+  .history-table { width: 100%; border-collapse: collapse; }
+  .history-table th { background: linear-gradient(90deg, var(--pink-deep), var(--pink-dark)); color: #fff; padding: 10px 14px; text-align: left; font-size: 0.82rem; letter-spacing: 0.8px; text-transform: uppercase; }
+  .history-table th:first-child { border-radius: 10px 0 0 0; }
+  .history-table th:last-child { border-radius: 0 10px 0 0; }
+  .history-table td { padding: 10px 14px; border-bottom: 1px solid var(--pink-light); font-size: 0.9rem; }
+  .history-table tr:nth-child(even) td { background: var(--pink-pale); }
+  .history-table tr:hover td { background: var(--pink-light); }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 20px; background: linear-gradient(135deg, var(--pink-deep), var(--pink-dark)); border-radius: 14px; color: #fff; }
+  .detail-header.vip-header { background: linear-gradient(135deg, #059669, #065f46); }
+  .detail-avatar { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; }
+  .detail-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+  .detail-meta { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+
+  /* ===== TABS ===== */
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 2px solid var(--pink-light); }
+  .tab-btn { padding: 10px 20px; background: none; border: none; font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 600; color: var(--text-mid); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+  .tab-btn.active { color: var(--pink-dark); border-bottom-color: var(--pink-dark); }
+  .tab-btn:hover { color: var(--pink-dark); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(131,24,67,0.35); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; }
+  .modal-overlay.hidden { display: none; }
+  .modal-box { background: #fff; border-radius: 20px; padding: 32px; width: 520px; max-width: 95vw; box-shadow: 0 20px 60px rgba(131,24,67,0.25); position: relative; border-top: 6px solid var(--pink-dark); max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-family: 'Playfair Display', serif; color: var(--pink-deep); font-size: 1.4rem; margin-bottom: 20px; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: var(--pink-light); border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1.1rem; color: var(--pink-deep); display: flex; align-items: center; justify-content: center; }
+
+  /* ===== TOAST ===== */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--pink-deep); color: #fff; padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; box-shadow: var(--shadow-lg); z-index: 999; transform: translateY(80px); opacity: 0; transition: all 0.35s ease; }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== PAGE TITLE ===== */
+  .page-title { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--pink-deep); margin-bottom: 22px; display: flex; align-items: center; gap: 12px; }
+  .page-title .title-line { flex: 1; height: 2px; background: linear-gradient(90deg, var(--pink-med), transparent); border-radius: 2px; }
+
+  .hidden { display: none !important; }
+  .flex-gap { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .info-pill { background: var(--pink-light); color: var(--pink-deep); padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+  .no-data { text-align: center; padding: 32px; color: var(--text-mid); font-style: italic; }
+  .search-bar { width: 100%; padding: 11px 16px 11px 40px; border: 1.5px solid var(--pink-soft); border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; background: var(--pink-pale); outline: none; margin-bottom: 16px; }
+  .search-wrap { position: relative; }
+  .search-wrap .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--pink-med); font-size: 1rem; pointer-events: none; }
+  .balance-box { background: linear-gradient(135deg, #fff7ed, #fef3c7); border: 2px solid #fcd34d; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .balance-amount { font-size: 1.4rem; font-weight: 700; color: #b45309; }
+
+  /* ===== BILLING PAGE ===== */
+  .bill-paper { background: #fff; border-radius: 16px; border: 2px solid var(--pink-light); padding: 28px; max-width: 520px; box-shadow: var(--shadow-lg); }
+  .bill-header { text-align: center; border-bottom: 2px dashed var(--pink-soft); padding-bottom: 18px; margin-bottom: 18px; }
+  .bill-parlour-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--pink-deep); }
+  .bill-subtitle { font-size: 0.8rem; color: var(--text-mid); letter-spacing: 1.5px; }
+  .bill-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--pink-light); font-size: 0.92rem; }
+  .bill-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: 1.1rem; font-weight: 700; color: var(--pink-deep); border-top: 2px solid var(--pink-dark); margin-top: 4px; }
+  .bill-thank { text-align: center; margin-top: 18px; font-style: italic; color: var(--text-mid); font-size: 0.85rem; background: var(--pink-pale); border-radius: 10px; padding: 12px; }
+  .selected-services-preview { background: var(--pink-pale); border-radius: 12px; padding: 14px; margin-top: 10px; min-height: 60px; }
+  .svc-tag { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid var(--pink-soft); border-radius: 20px; padding: 5px 12px; margin: 4px; font-size: 0.85rem; font-weight: 600; color: var(--pink-dark); }
+  .svc-tag .remove-tag { cursor: pointer; color: #dc2626; font-weight: 700; font-size: 1rem; line-height: 1; }
+  .mindmap-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; }
+  .mindmap-overlay.hidden { display: none; }
+  .mindmap-box { background: #1a0a12; border-radius: 20px; padding: 20px; width: 700px; max-width: 96vw; max-height: 90vh; overflow: hidden; position: relative; }
+  .mindmap-box h3 { color: #f9a8d4; font-family: 'Playfair Display', serif; margin-bottom: 16px; }
+  .mindmap-close { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.1); border: none; border-radius: 50%; width: 32px; height: 32px; color: #fff; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+  #mindmap-svg { width: 100%; height: 420px; }
+
+  /* ===== SETTINGS PAGE ===== */
+  .settings-option { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-radius: 12px; background: var(--pink-pale); border: 1.5px solid var(--pink-light); margin-bottom: 12px; }
+  .settings-option-info h4 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); }
+  .settings-option-info p { font-size: 0.8rem; color: var(--text-mid); margin-top: 2px; }
+
+  /* ===== PHONE DROPDOWN ===== */
+  .phone-type-row { display: flex; gap: 8px; align-items: flex-end; }
+  .phone-type-row select { width: 130px; flex-shrink: 0; padding: 10px 10px; }
+  .phone-type-row input { flex: 1; }
+  .phone-entries { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .phone-entry-item { display: flex; align-items: center; gap: 8px; background: var(--pink-pale); border: 1.5px solid var(--pink-light); border-radius: 8px; padding: 7px 12px; font-size: 0.88rem; }
+  .phone-entry-item span { flex: 1; }
+  .phone-entry-item button { background: none; border: none; cursor: pointer; color: #dc2626; font-size: 1rem; }
+  .phone-type-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .badge-phone { background: #dbeafe; color: #1e40af; }
+  .badge-whatsapp { background: #d1fae5; color: #065f46; }
+
+  /* ===== ONE CLICK SHARE BUTTON ===== */
+  .share-page-btn {
+    position: fixed; bottom: 80px; right: 24px; z-index: 500;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink-deep));
+    color: #fff; border: none; cursor: pointer;
+    font-size: 1.3rem; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 18px rgba(190,24,93,0.4); transition: all 0.2s;
+    title: "Share Page";
+  }
+  .share-page-btn:hover { transform: scale(1.1); box-shadow: 0 6px 24px rgba(190,24,93,0.5); }
+
+  /* ===== DELETE BUTTON ===== */
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(220,38,38,0.3); }
+  .btn-danger.btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+
+  /* ===== EDIT HISTORY MODAL ===== */
+  .history-edit-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--pink-light); }
+  .history-edit-row input, .history-edit-row select { flex: 1; padding: 5px 10px; border: 1.5px solid var(--pink-soft); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; }
+
+  /* ===== SERVICE FILTER ===== */
+  .filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .filter-bar select { padding: 9px 14px; border: 1.5px solid var(--pink-soft); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; background: var(--pink-pale); color: var(--text-dark); outline: none; min-width: 200px; }
+  .filter-result-card { background: linear-gradient(135deg, #fff, var(--pink-pale)); border: 2px solid var(--pink-light); border-radius: 14px; padding: 16px; }
+  .filter-stat-badge { display: inline-block; background: linear-gradient(135deg, var(--pink-dark), var(--pink-deep)); color: #fff; padding: 6px 18px; border-radius: 20px; font-weight: 700; font-size: 1rem; margin-bottom: 14px; }
+
+  /* ===== SHARE MODAL ===== */
+  .share-modal-overlay { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+  .share-modal-overlay.hidden { display: none; }
+  .share-modal-box { background: #fff; border-radius: 20px; padding: 28px; width: 480px; max-width: 95vw; box-shadow: 0 20px 60px rgba(131,24,67,0.3); border-top: 6px solid var(--pink-dark); }
+
+  /* ===== EXPORT BUTTON ===== */
+  .btn-excel { background: linear-gradient(135deg, #059669, #047857); color: #fff; border: none; border-radius: 10px; padding: 9px 18px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-excel:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(5,150,105,0.35); }
+  .btn-excel.btn-sm { padding: 6px 13px; font-size: 0.8rem; border-radius: 8px; }
+
+  /* ===== SHARED PAGE VIEW ===== */
+  .shared-page-banner { background: linear-gradient(90deg, var(--pink-deep), var(--pink-dark)); color: #fff; text-align: center; padding: 10px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.5px; position: fixed; top: 0; left: 0; right: 0; z-index: 9999; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">💄</div>
+    <div class="login-title">Keerthy's Beauty Parlour</div>
+    <div class="login-sub">MANAGEMENT DASHBOARD</div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Sign In</button>
+    <div class="login-err" id="login-err">❌ Invalid username or password</div>
+  </div>
+</div>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar" id="main-topbar" style="display:none">
+  <div class="logo-area">
+    <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="22" cy="11" r="7" stroke="#f9a8d4" stroke-width="2" fill="none"/>
+      <path d="M15 10 Q12 5 16 4 Q22 2 28 4 Q32 5 29 10" stroke="#f9a8d4" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <line x1="22" y1="18" x2="22" y2="22" stroke="#f9a8d4" stroke-width="2"/>
+      <path d="M10 38 Q11 24 22 22 Q33 24 34 38" stroke="#f9a8d4" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M14 26 Q8 28 7 34" stroke="#f9a8d4" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M30 26 Q36 28 37 34" stroke="#f9a8d4" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M14 30 Q22 34 30 30" stroke="#f9a8d4" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="8" r="1.5" fill="#f9a8d4"/><circle cx="8" cy="6" r="1" fill="#fce7f3"/><circle cx="40" cy="14" r="1" fill="#fce7f3"/>
+    </svg>
+    <div>
+      <div class="brand-name">Keerthy's Beauty Parlour</div>
+      <div class="brand-sub">BEAUTY PARLOUR</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div id="clock">📅 Loading...</div>
+    <div class="top-badge" title="Export to Excel" onclick="exportCurrentPageToExcel()" style="font-size:1rem">📊</div>
+    <div class="top-badge" title="Share this page" onclick="openShareModal()" style="font-size:1rem">🔗</div>
+    <div class="top-badge" title="Notifications" onclick="navigate('home')">
+      🔔
+      <span class="notif-count" id="notif-badge">0</span>
+    </div>
+    <div class="top-badge" title="Settings" onclick="navigate('settings')">⚙️</div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout" id="main-layout" style="display:none">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section-label">Main Menu</div>
+    <button class="sidebar-btn active" onclick="navigate('home')" id="nav-home">
+      <span class="icon">🏠</span> Dashboard
+    </button>
+    <button class="sidebar-btn" onclick="navigate('customers')" id="nav-customers">
+      <span class="icon">👩</span> Customer Details
+    </button>
+    <button class="sidebar-btn" onclick="navigate('services')" id="nav-services">
+      <span class="icon">✨</span> Service Details
+    </button>
+    <div class="sidebar-divider"></div>
+    <button class="sidebar-btn" onclick="navigate('billing')" id="nav-billing">
+      <span class="icon">🧾</span> Billing
+    </button>
+    <div class="sidebar-bottom">
+      <button class="sidebar-btn" onclick="doLogout()" id="nav-logout" style="color:#fca5a5">
+        <span class="icon">🚪</span> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content">
+
+    <!-- ======= DASHBOARD PAGE ======= -->
+    <div id="page-home">
+      <div class="page-title">✨ Welcome to Keerthy's Beauty Parlour <div class="title-line"></div></div>
+      <div class="home-grid">
+        <div class="stat-card appt">
+          <div class="stat-icon">📅</div>
+          <div class="stat-val" id="stat-appts">0</div>
+          <div class="stat-label">Today's Appointments</div>
+        </div>
+        <div class="stat-card customers">
+          <div class="stat-icon">👩</div>
+          <div class="stat-val" id="stat-customers">0</div>
+          <div class="stat-label">Total Customers</div>
+        </div>
+        <div class="stat-card revenue">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="stat-revenue">₹0</div>
+          <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card services">
+          <div class="stat-icon">💅</div>
+          <div class="stat-val" id="stat-today">0</div>
+          <div class="stat-label">Today's Services</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">📅 Today's Appointments</div>
+        <div id="home-appt-list"><div class="no-data">No appointments today</div></div>
+        <div class="flex-gap" style="margin-top:16px">
+          <button class="btn-pink btn-sm" onclick="openApptModal()">+ New Appointment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= CUSTOMERS PAGE ======= -->
+    <div id="page-customers" class="hidden">
+      <div class="page-title">👩 Customer Details <div class="title-line"></div>
+        <button class="btn-excel btn-sm" onclick="exportCurrentPageToExcel()" style="font-size:0.82rem; white-space:nowrap">📊 Export Excel</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 320px 1fr; gap: 20px;">
+        <div class="card" style="max-height:80vh; overflow-y:auto;">
+          <div class="card-header">All Customers</div>
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-bar" id="cust-search" placeholder="Search by name, phone, or ID…" oninput="filterCustomers()">
+          </div>
+          <button class="btn-pink btn-sm" style="width:100%; margin-bottom:14px" onclick="showAddCustomer()">+ Add New Customer</button>
+          <div class="customer-list" id="customer-list"></div>
+        </div>
+        <div id="cust-right-panel">
+          <!-- Add Customer Form -->
+          <div class="card" id="add-cust-form-panel">
+            <div class="card-header">➕ Add New Customer</div>
+            <div class="form-row-2">
+              <div class="form-row">
+                <label>Customer ID <span style="font-size:0.72rem;color:var(--pink-med);font-weight:400;text-transform:none;letter-spacing:0">(auto-filled, editable)</span></label>
+                <input type="text" id="new-cust-id" placeholder="e.g. C001 or KBP-001">
+              </div>
+              <div class="form-row">
+                <label>Customer Type</label>
+                <select id="new-cust-type">
+                  <option value="Regular">Regular</option>
+                  <option value="VIP">VIP</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Full Name *</label>
+              <input type="text" id="new-cust-name" placeholder="Customer name">
+            </div>
+
+            <!-- Phone Numbers Section -->
+            <div class="form-row">
+              <label>Contact Numbers</label>
+              <div class="phone-type-row">
+                <select id="new-phone-type">
+                  <option value="Phone">📞 Phone</option>
+                  <option value="WhatsApp">💬 WhatsApp</option>
+                </select>
+                <input type="tel" id="new-phone-number" placeholder="Enter number">
+                <button class="btn-pink btn-sm" onclick="addPhoneEntry()" style="white-space:nowrap">+ Add</button>
+              </div>
+              <div class="phone-entries" id="phone-entries"></div>
+            </div>
+
+            <div class="form-row">
+              <label>Email (Optional)</label>
+              <input type="email" id="new-cust-email" placeholder="email@example.com">
+            </div>
+            <div class="form-row">
+              <label>Birthday (Optional)</label>
+              <input type="date" id="new-cust-dob">
+            </div>
+            <div class="form-row">
+              <label>Account Balance (₹)</label>
+              <input type="number" id="new-cust-balance" placeholder="0" value="0">
+            </div>
+            <div class="form-row">
+              <label>Notes</label>
+              <textarea id="new-cust-notes" placeholder="Any special notes…"></textarea>
+            </div>
+            <div class="flex-gap">
+              <button class="btn-pink" onclick="saveCustomer()">💾 Save Customer</button>
+              <button class="btn-outline" onclick="clearCustForm()">Clear</button>
+            </div>
+          </div>
+
+          <!-- Customer Detail View -->
+          <div id="cust-detail-panel" class="hidden">
+            <div class="card">
+              <div class="detail-header" id="cust-detail-header"></div>
+              <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab('history')">📋 History</button>
+                <button class="tab-btn" onclick="switchTab('info')">ℹ️ Info</button>
+                <button class="tab-btn" onclick="switchTab('balance')">💰 Balance</button>
+              </div>
+              <div class="tab-content active" id="tab-history"><div id="cust-history-table"></div></div>
+              <div class="tab-content" id="tab-info"><div id="cust-info-detail"></div></div>
+              <div class="tab-content" id="tab-balance"><div id="cust-balance-detail"></div></div>
+              <div class="flex-gap" style="margin-top:16px">
+                <button class="btn-outline btn-sm" onclick="showAddCustomer()">← Back</button>
+                <button class="btn-pink btn-sm" onclick="editCustomer()">✏️ Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteCustomer()">🗑️ Delete Customer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= SERVICES PAGE ======= -->
+    <div id="page-services" class="hidden">
+      <div class="page-title">✨ Service Details <div class="title-line"></div>
+        <button class="btn-pink btn-sm" onclick="openAddServiceModal()" style="font-size:0.88rem; white-space:nowrap">➕ Add Service</button>
+      </div>
+      <!-- Service Filter -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">🔍 Filter by Service</div>
+        <div class="filter-bar">
+          <select id="service-filter-select" onchange="filterByService()" style="flex:1">
+            <option value="">— Select a service to filter —</option>
+          </select>
+          <button class="btn-excel btn-sm" onclick="exportServiceFilterToExcel()">📊 Export Results</button>
+          <button class="btn-outline btn-sm" onclick="clearServiceFilter()">✕ Clear</button>
+        </div>
+        <div id="service-filter-results" style="display:none"></div>
+      </div>
+      <div class="services-grid" id="services-grid"></div>
+    </div>
+
+    <!-- SERVICE MODAL -->
+    <div class="modal-overlay hidden" id="service-modal">
+      <div class="modal-box" style="width:440px">
+        <button class="modal-close" onclick="closeServiceModal()">✕</button>
+        <div class="modal-title" id="svc-modal-title">➕ Add New Service</div>
+        <input type="hidden" id="svc-edit-id">
+        <div class="form-row">
+          <label>Service Name *</label>
+          <input type="text" id="svc-edit-name" placeholder="e.g. Eyebrow Shaping">
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Price (₹) *</label>
+            <input type="number" id="svc-edit-price" placeholder="Enter exact price">
+          </div>
+          <div class="form-row">
+            <label>Duration</label>
+            <input type="text" id="svc-edit-duration" placeholder="e.g. 30 min">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Icon (emoji)</label>
+            <input type="text" id="svc-edit-icon" placeholder="🌸" maxlength="4">
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <input type="text" id="svc-edit-category" placeholder="e.g. Skin Care">
+          </div>
+        </div>
+        <div class="flex-gap" style="margin-top:6px">
+          <button class="btn-pink" onclick="saveServiceEdit()">💾 Save Service</button>
+          <button class="btn-outline" onclick="closeServiceModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= BILLING PAGE ======= -->
+    <div id="page-billing" class="hidden">
+      <div class="page-title">🧾 Billing <div class="title-line"></div>
+        <button class="btn-excel btn-sm" onclick="exportCurrentPageToExcel()" style="font-size:0.82rem; white-space:nowrap">📊 Export History</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 520px; gap: 24px; align-items: start;">
+
+        <!-- Left: Bill Builder -->
+        <div class="card">
+          <div class="card-header">🛒 Create Bill</div>
+          <div class="form-row">
+            <label>Customer (Name / ID / Phone)</label>
+            <input type="text" id="bill-cust-search" placeholder="Type to search customer…" oninput="searchBillCustomer()" list="bill-cust-datalist">
+            <datalist id="bill-cust-datalist"></datalist>
+          </div>
+          <div id="bill-cust-info" style="display:none; margin-bottom:14px; padding:12px; border-radius:10px; background:var(--pink-pale); border:1.5px solid var(--pink-light); font-size:0.9rem;"></div>
+          <div class="form-row">
+            <label>Select Services (click to toggle)</label>
+            <div class="services-grid" id="bill-services-grid" style="margin-top:8px"></div>
+          </div>
+          <div id="bill-selected-preview" style="margin-top:10px; display:none;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--pink-dark); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.8px;">Selected Services</div>
+            <div class="selected-services-preview" id="bill-selected-tags"></div>
+          </div>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+            <button class="btn-pink" onclick="generateBill()">🧾 Generate Bill</button>
+            <button class="btn-outline" onclick="clearBill()">🗑️ Clear</button>
+            <button class="btn-outline btn-sm" style="border-color:#7c3aed; color:#7c3aed" onclick="showMindmap()">🕸️ View Mindmap</button>
+          </div>
+        </div>
+
+        <!-- Right: Bill Preview -->
+        <div>
+          <div class="bill-paper" id="bill-preview" style="display:none">
+            <div class="bill-header">
+              <div style="font-size:2.2rem">💄</div>
+              <div class="bill-parlour-name">Keerthy's Beauty Parlour</div>
+              <div class="bill-subtitle">🌸 BEAUTY & WELLNESS 🌸</div>
+              <div style="font-size:0.78rem; color:var(--text-mid); margin-top:6px" id="bill-datetime"></div>
+            </div>
+            <div style="margin-bottom:14px; font-size:0.88rem; color:var(--text-mid)">
+              <strong style="color:var(--text-dark)" id="bill-cust-name-display">—</strong><br>
+              <span id="bill-cust-id-display"></span>
+            </div>
+            <div id="bill-items-list"></div>
+            <div class="bill-total">
+              <span>Total Amount</span>
+              <span id="bill-total-display">₹0</span>
+            </div>
+            <div class="bill-thank">
+              🌸✨ Thank you for visiting us! ✨🌸<br>
+              💄 <em>Your beauty is our passion</em> 🌺<br>
+              💕 We look forward to seeing you again! 🙏
+            </div>
+          </div>
+          <div id="bill-empty-state" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 20px; color:var(--text-mid); text-align:center;">
+            <div style="font-size:3rem; margin-bottom:12px">🧾</div>
+            <div style="font-size:0.95rem">Select a customer and services to generate a bill</div>
+          </div>
+          <div id="bill-actions" style="display:none; margin-top:16px; display:none;">
+            <button class="btn-green" onclick="shareBillWhatsApp()" style="width:100%">
+              💬 Share on WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= SETTINGS PAGE ======= -->
+    <div id="page-settings" class="hidden">
+      <div class="page-title">⚙️ Settings <div class="title-line"></div></div>
+      <div class="card">
+        <div class="card-header">🔐 Account</div>
+        <div class="settings-option">
+          <div class="settings-option-info">
+            <h4>👤 Logged in as: admin</h4>
+            <p>Administrator account</p>
+          </div>
+          <button class="btn-outline btn-sm" onclick="doLogout()">🚪 Logout</button>
+        </div>
+        <div class="settings-option">
+          <div class="settings-option-info">
+            <h4>🔔 Notifications</h4>
+            <p>Today's appointment count shown in bell icon</p>
+          </div>
+          <span class="info-pill" id="notif-settings-count">0 today</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main-layout -->
+
+<!-- APPOINTMENT MODAL -->
+<div class="modal-overlay hidden" id="appt-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeApptModal()">✕</button>
+    <div class="modal-title">📅 Book New Appointment</div>
+    <div class="form-row">
+      <label>Customer Name or ID</label>
+      <input type="text" id="modal-cust" placeholder="Enter name or ID" list="cust-datalist4">
+      <datalist id="cust-datalist4"></datalist>
+    </div>
+    <div class="form-row">
+      <label>Service</label>
+      <select id="modal-svc"></select>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row"><label>Date</label><input type="date" id="modal-date"></div>
+      <div class="form-row"><label>Time</label><input type="time" id="modal-time" value="10:00"></div>
+    </div>
+    <div class="form-row"><label>Notes</label><input type="text" id="modal-notes" placeholder="Special requests…"></div>
+    <div class="flex-gap">
+      <button class="btn-pink" onclick="saveModalAppt()">📅 Confirm Booking</button>
+      <button class="btn-outline" onclick="closeApptModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MINDMAP MODAL -->
+<div class="mindmap-overlay hidden" id="mindmap-modal">
+  <div class="mindmap-box">
+    <button class="mindmap-close" onclick="closeMindmap()">✕</button>
+    <h3>🕸️ Selected Services Mindmap</h3>
+    <svg id="mindmap-svg" viewBox="0 0 660 420"></svg>
+  </div>
+</div>
+
+<!-- SHARE PAGE MODAL -->
+<div class="share-modal-overlay hidden" id="share-modal">
+  <div class="share-modal-box">
+    <div style="font-family:'Playfair Display',serif; color:var(--pink-deep); font-size:1.3rem; margin-bottom:16px;">🔗 Share This Page</div>
+    <p style="color:var(--text-mid); font-size:0.9rem; margin-bottom:18px;">Generate a read-only snapshot of the current page. The recipient cannot edit or modify anything.</p>
+    <div style="background:var(--pink-pale); border-radius:10px; padding:14px; margin-bottom:16px;">
+      <div style="font-size:0.8rem; font-weight:700; color:var(--pink-dark); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.8px;">Share Options</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn-pink" onclick="shareCurrentPage('copy')" style="width:100%">📋 Copy Shareable Link</button>
+        <button class="btn-green" onclick="shareCurrentPage('whatsapp')" style="width:100%">💬 Share via WhatsApp</button>
+        <button class="btn-outline" onclick="shareCurrentPage('download')" style="width:100%">⬇️ Download as HTML</button>
+      </div>
+    </div>
+    <div style="font-size:0.78rem; color:var(--text-mid); background:#fef3c7; border-radius:8px; padding:10px; border-left:3px solid #f59e0b;">
+      🔒 <strong>Read-only:</strong> Shared pages are view-only. No editing, no login required.
+    </div>
+    <button class="btn-outline btn-sm" onclick="closeShareModal()" style="margin-top:16px; width:100%">Cancel</button>
+  </div>
+</div>
+
+<!-- EDIT HISTORY MODAL -->
+<div class="modal-overlay hidden" id="edit-history-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeEditHistoryModal()">✕</button>
+    <div class="modal-title">✏️ Edit History Record</div>
+    <input type="hidden" id="edit-hist-id">
+    <div class="form-row"><label>Service Name</label><input type="text" id="edit-hist-service"></div>
+    <div class="form-row"><label>Amount (₹)</label><input type="number" id="edit-hist-amount"></div>
+    <div class="form-row"><label>Date</label><input type="date" id="edit-hist-date"></div>
+    <div class="form-row"><label>Notes</label><input type="text" id="edit-hist-notes"></div>
+    <div class="flex-gap">
+      <button class="btn-pink" onclick="saveHistoryEdit()">💾 Save Changes</button>
+      <button class="btn-outline" onclick="closeEditHistoryModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay hidden" id="confirm-delete-modal">
+  <div class="modal-box" style="max-width:400px; text-align:center;">
+    <div style="font-size:3rem; margin-bottom:12px;">⚠️</div>
+    <div class="modal-title" style="text-align:center; color:#dc2626;" id="confirm-delete-title">Delete Customer?</div>
+    <p style="color:var(--text-mid); font-size:0.9rem; margin-bottom:20px;" id="confirm-delete-msg">This action cannot be undone.</p>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="btn-danger" id="confirm-delete-yes-btn">🗑️ Yes, Delete</button>
+      <button class="btn-outline" onclick="closeConfirmDelete()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+const DB = {
+  get: (k) => JSON.parse(localStorage.getItem('kbp_'+k) || 'null'),
+  set: (k, v) => localStorage.setItem('kbp_'+k, JSON.stringify(v)),
+};
+
+function getCustomers() { return DB.get('customers') || []; }
+function setCustomers(d) { DB.set('customers', d); }
+function getServices() { return DB.get('services') || getDefaultServices(); }
+function setServices(d) { DB.set('services', d); }
+function getHistory() { return DB.get('history') || []; }
+function setHistory(d) { DB.set('history', d); }
+function getAppointments() { return DB.get('appointments') || []; }
+function setAppointments(d) { DB.set('appointments', d); }
+
+function getDefaultServices() {
+  return [
+    { id:'S01', name:'Facial', price:350, icon:'🧖', category:'Skin Care', duration:'45 min' },
+    { id:'S02', name:'Eyebrow Threading', price:30, icon:'👁️', category:'Grooming', duration:'10 min' },
+    { id:'S03', name:'Manicure', price:200, icon:'💅', category:'Nail Care', duration:'30 min' },
+    { id:'S04', name:'Pedicure', price:250, icon:'🦶', category:'Nail Care', duration:'45 min' },
+    { id:'S05', name:'Bleach', price:180, icon:'✨', category:'Skin Care', duration:'30 min' },
+    { id:'S06', name:'Hair Cut', price:120, icon:'✂️', category:'Hair', duration:'30 min' },
+    { id:'S07', name:'Waxing', price:150, icon:'🌿', category:'Body Care', duration:'30 min' },
+    { id:'S08', name:'Ear Piercing', price:100, icon:'💎', category:'Beauty', duration:'10 min' },
+    { id:'S09', name:'Bridal Makeup', price:3500, icon:'👰', category:'Makeup', duration:'2-3 hrs' },
+    { id:'S10', name:'Pre-Pleating', price:200, icon:'🥻', category:'Bridal', duration:'30 min' },
+    { id:'S13', name:'Head Massage', price:180, icon:'💆', category:'Wellness', duration:'30 min' },
+    { id:'S14', name:'Mehndi', price:300, icon:'🖐️', category:'Bridal', duration:'60 min' },
+    { id:'S15', name:'Others', price:0, icon:'🌸', category:'Other', duration:'Varies' },
+  ];
+}
+
+// Initialize services if not set
+if (!DB.get('services')) setServices(getDefaultServices());
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  if (u === 'admin' && p === 'admin123') {
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('main-topbar').style.display = 'flex';
+    document.getElementById('main-layout').style.display = 'flex';
+    init();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+    setTimeout(() => document.getElementById('login-err').style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('main-topbar').style.display = 'none';
+  document.getElementById('main-layout').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const timeStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
+  const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('clock').textContent = `📅 ${dateStr}  ⏰ ${timeStr}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentPage = 'home';
+function navigate(page) {
+  document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.remove('hidden');
+  const nb = document.getElementById('nav-'+page);
+  if (nb) nb.classList.add('active');
+  currentPage = page;
+  if (page === 'home') renderHome();
+  if (page === 'customers') { renderCustomerList(); populateCustomerDatalist(); }
+  if (page === 'services') renderServices();
+  if (page === 'billing') renderBillingPage();
+  populateServiceDropdowns();
+  populateCustomerDatalist();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ============================================================
+// SERVICES
+// ============================================================
+function renderServices() {
+  const svcs = getServices();
+  const grid = document.getElementById('services-grid');
+  grid.innerHTML = svcs.map(s => `
+    <div class="service-card">
+      <div class="service-icon">${s.icon}</div>
+      <div class="service-name">${s.name}</div>
+      <div class="service-price">${s.price ? '₹'+s.price : 'Free / Varies'}</div>
+      <div style="font-size:0.72rem;color:var(--text-mid);margin-top:4px">${s.duration}</div>
+      <div style="margin-top:6px"><span class="info-pill" style="font-size:0.7rem">${s.category}</span></div>
+      <div style="display:flex; gap:6px; margin-top:12px; justify-content:center">
+        <button class="btn-pink btn-sm" style="font-size:0.75rem; padding:5px 12px" onclick="openEditServiceModal('${s.id}')">✏️ Edit</button>
+        <button class="btn-outline btn-sm" style="font-size:0.75rem; padding:5px 10px; border-color:#fca5a5; color:#dc2626" onclick="deleteService('${s.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+  populateServiceFilterDropdown();
+}
+
+function openAddServiceModal() {
+  document.getElementById('svc-modal-title').textContent = '➕ Add New Service';
+  document.getElementById('svc-edit-id').value = '';
+  document.getElementById('svc-edit-name').value = '';
+  document.getElementById('svc-edit-price').value = '';
+  document.getElementById('svc-edit-duration').value = '';
+  document.getElementById('svc-edit-icon').value = '🌸';
+  document.getElementById('svc-edit-category').value = '';
+  document.getElementById('service-modal').classList.remove('hidden');
+}
+
+function openEditServiceModal(id) {
+  const s = getServices().find(sv => sv.id === id);
+  if (!s) return;
+  document.getElementById('svc-modal-title').textContent = '✏️ Edit Service';
+  document.getElementById('svc-edit-id').value = s.id;
+  document.getElementById('svc-edit-name').value = s.name;
+  document.getElementById('svc-edit-price').value = s.price;
+  document.getElementById('svc-edit-duration').value = s.duration;
+  document.getElementById('svc-edit-icon').value = s.icon;
+  document.getElementById('svc-edit-category').value = s.category;
+  document.getElementById('service-modal').classList.remove('hidden');
+}
+
+function closeServiceModal() { document.getElementById('service-modal').classList.add('hidden'); }
+
+function saveServiceEdit() {
+  const id = document.getElementById('svc-edit-id').value;
+  const name = document.getElementById('svc-edit-name').value.trim();
+  const price = parseFloat(document.getElementById('svc-edit-price').value);
+  if (isNaN(price) || price < 0) { showToast('⚠️ Please enter a valid price!'); return; }
+  const duration = document.getElementById('svc-edit-duration').value.trim() || 'Varies';
+  const icon = document.getElementById('svc-edit-icon').value.trim() || '🌸';
+  const category = document.getElementById('svc-edit-category').value.trim() || 'Other';
+  if (!name) { showToast('⚠️ Service name is required!'); return; }
+  const svcs = getServices();
+  if (id) {
+    const idx = svcs.findIndex(s => s.id === id);
+    if (idx > -1) svcs[idx] = { ...svcs[idx], name, price, duration, icon, category };
+  } else {
+    svcs.push({ id: 'S' + Date.now(), name, price, icon, category, duration });
+  }
+  setServices(svcs);
+  closeServiceModal();
+  renderServices();
+  populateServiceDropdowns();
+  showToast(id ? `✅ "${name}" updated!` : `✅ "${name}" added!`);
+}
+
+function deleteService(id) {
+  const svcs = getServices();
+  const s = svcs.find(sv => sv.id === id);
+  if (!s || !confirm(`Delete "${s.name}"?`)) return;
+  setServices(svcs.filter(sv => sv.id !== id));
+  renderServices();
+  populateServiceDropdowns();
+  showToast(`🗑️ "${s.name}" removed.`);
+}
+
+function populateServiceDropdowns() {
+  const svcs = getServices();
+  const opts = `<option value="">-- Select Service --</option>` + svcs.map(s =>
+    `<option value="${s.id}">${s.icon} ${s.name} - ₹${s.price}</option>`
+  ).join('');
+  ['modal-svc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = opts;
+  });
+}
+
+// ============================================================
+// CUSTOMER ID GENERATOR
+// ============================================================
+function generateCustomerId() {
+  const custs = getCustomers();
+  return 'GS' + String(custs.length + 1).padStart(4, '0');
+}
+
+// ============================================================
+// PHONE ENTRIES (for Add Customer form)
+// ============================================================
+let phoneEntries = [];
+
+function addPhoneEntry() {
+  const type = document.getElementById('new-phone-type').value;
+  const num = document.getElementById('new-phone-number').value.trim();
+  if (!num) { showToast('⚠️ Enter a number first!'); return; }
+  phoneEntries.push({ type, number: num });
+  document.getElementById('new-phone-number').value = '';
+  renderPhoneEntries();
+}
+
+function removePhoneEntry(idx) {
+  phoneEntries.splice(idx, 1);
+  renderPhoneEntries();
+}
+
+function renderPhoneEntries() {
+  const el = document.getElementById('phone-entries');
+  if (!phoneEntries.length) { el.innerHTML = ''; return; }
+  el.innerHTML = phoneEntries.map((e, i) => `
+    <div class="phone-entry-item">
+      <span class="phone-type-badge ${e.type === 'WhatsApp' ? 'badge-whatsapp' : 'badge-phone'}">
+        ${e.type === 'WhatsApp' ? '💬' : '📞'} ${e.type}
+      </span>
+      <span>${e.number}</span>
+      <button onclick="removePhoneEntry(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+let selectedCustomerId = null;
+
+function showAddCustomer() {
+  document.getElementById('add-cust-form-panel').classList.remove('hidden');
+  document.getElementById('cust-detail-panel').classList.add('hidden');
+  document.querySelector('#add-cust-form-panel .card-header').textContent = '➕ Add New Customer';
+  document.getElementById('new-cust-id').value = generateCustomerId();
+  selectedCustomerId = null;
+  phoneEntries = [];
+  renderPhoneEntries();
+}
+
+function clearCustForm() {
+  ['new-cust-name','new-cust-email','new-cust-notes','new-cust-balance','new-cust-dob'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('new-cust-type').value = 'Regular';
+  document.getElementById('new-cust-id').value = generateCustomerId();
+  phoneEntries = [];
+  renderPhoneEntries();
+}
+
+function saveCustomer() {
+  const name = document.getElementById('new-cust-name').value.trim();
+  if (!name) { showToast('⚠️ Name is required!'); return; }
+  if (!phoneEntries.length) { showToast('⚠️ Please add at least one contact number!'); return; }
+
+  const enteredId = document.getElementById('new-cust-id').value.trim();
+  if (!enteredId) { showToast('⚠️ Customer ID is required!'); return; }
+
+  const custs = getCustomers();
+
+  // Check for duplicate ID (only when adding new, not editing)
+  if (!selectedCustomerId && custs.some(c => c.id.toLowerCase() === enteredId.toLowerCase())) {
+    showToast('⚠️ Customer ID already exists! Please use a different ID.'); return;
+  }
+
+  const existingCust = selectedCustomerId ? custs.find(c => c.id === selectedCustomerId) : null;
+  const newCust = {
+    id: enteredId,  // always use the entered ID (allows ID changes on new, keeps same on edit since field is pre-filled)
+    name,
+    phones: [...phoneEntries],
+    phone: phoneEntries[0]?.number || '',
+    email: document.getElementById('new-cust-email').value.trim(),
+    type: document.getElementById('new-cust-type').value,
+    balance: parseFloat(document.getElementById('new-cust-balance').value) || 0,
+    dob: document.getElementById('new-cust-dob').value,
+    notes: document.getElementById('new-cust-notes').value.trim(),
+    createdAt: existingCust ? (existingCust.createdAt || new Date().toISOString()) : new Date().toISOString(),
+    // Preserve balance fields that are managed separately
+    ourBalance: existingCust ? (existingCust.ourBalance || 0) : 0,
+    theirBalance: existingCust ? (existingCust.theirBalance || 0) : 0,
+  };
+
+  if (selectedCustomerId) {
+    const idx = custs.findIndex(c => c.id === selectedCustomerId);
+    if (idx > -1) custs[idx] = newCust;
+  } else {
+    custs.push(newCust);
+  }
+  setCustomers(custs);
+  const savedId = newCust.id;
+  showToast(`✅ Customer "${name}" saved!`);
+  selectedCustomerId = null;
+  clearCustForm();
+  renderCustomerList();
+  populateCustomerDatalist();
+  updateStats();
+  // Navigate to the saved customer's detail view
+  viewCustomer(savedId);
+}
+
+function renderCustomerList(filter = '') {
+  const custs = getCustomers();
+  const list = document.getElementById('customer-list');
+  const filtered = filter ? custs.filter(c =>
+    c.name.toLowerCase().includes(filter.toLowerCase()) ||
+    (c.phone || '').includes(filter) ||
+    c.id.toLowerCase().includes(filter.toLowerCase()) ||
+    (c.phones || []).some(p => p.number.includes(filter))
+  ) : custs;
+
+  if (!filtered.length) { list.innerHTML = '<div class="no-data">No customers found</div>'; return; }
+  list.innerHTML = filtered.map(c => `
+    <div class="customer-item ${c.type === 'VIP' ? 'vip-customer' : ''}" onclick="viewCustomer('${c.id}')">
+      <div class="cust-avatar ${c.type === 'VIP' ? 'vip-avatar' : ''}">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="cust-info">
+        <div class="cust-name ${c.type === 'VIP' ? 'vip-name' : ''}">${c.name}${c.type === 'VIP' ? ' 👑' : ''}</div>
+        <div class="cust-phone">${c.id} · ${c.phone || 'No phone'}</div>
+      </div>
+      <span class="cust-badge ${c.type === 'VIP' ? 'badge-vip' : 'badge-regular'}">${c.type}</span>
+    </div>
+  `).join('');
+}
+
+function filterCustomers() {
+  renderCustomerList(document.getElementById('cust-search').value);
+}
+
+function viewCustomer(id) {
+  const c = getCustomers().find(cu => cu.id === id);
+  if (!c) return;
+  selectedCustomerId = id;
+  document.getElementById('add-cust-form-panel').classList.add('hidden');
+  document.getElementById('cust-detail-panel').classList.remove('hidden');
+
+  const isVip = c.type === 'VIP';
+  document.getElementById('cust-detail-header').className = 'detail-header' + (isVip ? ' vip-header' : '');
+  document.getElementById('cust-detail-header').innerHTML = `
+    <div class="detail-avatar">${c.name.charAt(0).toUpperCase()}</div>
+    <div>
+      <div class="detail-name">${c.name}${isVip ? ' 👑' : ''}</div>
+      <div class="detail-meta">🆔 ${c.id}</div>
+      <div class="detail-meta" style="margin-top:4px">
+        <span class="info-pill" style="background:rgba(255,255,255,0.2);color:#fff;margin:0;font-size:0.75rem">${c.type}</span>
+        ${c.email ? ` · ✉️ ${c.email}` : ''}
+      </div>
+    </div>
+  `;
+
+  const history = getHistory().filter(h => h.customerId === id);
+  document.getElementById('cust-history-table').innerHTML = history.length ? `
+    <table class="history-table">
+      <thead><tr><th>Date</th><th>Service</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead>
+      <tbody>${history.map(h => `
+        <tr><td>${new Date(h.date).toLocaleDateString('en-IN')}</td>
+        <td>${h.serviceName}</td><td>₹${h.amount||0}</td><td>${h.notes||'-'}</td>
+        <td style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-pink btn-sm" style="font-size:0.72rem;padding:4px 10px" onclick="openEditHistoryModal('${h.id}')">✏️ Edit</button>
+          <button class="btn-danger btn-sm" style="font-size:0.72rem;padding:4px 10px" onclick="deleteHistoryRecord('${h.id}')">🗑️</button>
+        </td></tr>
+      `).join('')}</tbody>
+    </table>
+  ` : '<div class="no-data">No service history yet</div>';
+
+  const phonesHtml = (c.phones || []).map(p => `
+    <div class="phone-entry-item">
+      <span class="phone-type-badge ${p.type === 'WhatsApp' ? 'badge-whatsapp' : 'badge-phone'}">
+        ${p.type === 'WhatsApp' ? '💬' : '📞'} ${p.type}
+      </span>
+      <span>${p.number}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('cust-info-detail').innerHTML = `
+    <div style="display:grid; gap:12px; padding:8px 0">
+      <div><strong style="color:var(--pink-dark)">Customer ID:</strong> ${c.id}</div>
+      <div><strong style="color:var(--pink-dark)">Name:</strong> ${c.name}</div>
+      ${phonesHtml ? `<div><strong style="color:var(--pink-dark)">Contact Numbers:</strong><div style="margin-top:6px">${phonesHtml}</div></div>` : ''}
+      ${c.email ? `<div><strong style="color:var(--pink-dark)">Email:</strong> ${c.email}</div>` : ''}
+      ${c.dob ? `<div><strong style="color:var(--pink-dark)">Birthday:</strong> ${c.dob}</div>` : ''}
+      <div><strong style="color:var(--pink-dark)">Type:</strong> ${c.type}</div>
+      ${c.notes ? `<div><strong style="color:var(--pink-dark)">Notes:</strong> ${c.notes}</div>` : ''}
+      <div><strong style="color:var(--pink-dark)">Member Since:</strong> ${new Date(c.createdAt).toLocaleDateString('en-IN')}</div>
+    </div>
+  `;
+
+  const totalSpent = history.reduce((s, h) => s + (h.amount||0), 0);
+  const ourBalance = c.ourBalance || 0;   // money WE hold of theirs (advance/deposit)
+  const theirBalance = c.theirBalance || 0; // money THEY owe US
+
+  document.getElementById('cust-balance-detail').innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+      <!-- Box 1: Balance we hold for customer (advance/deposit) -->
+      <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5); border:2px solid #6ee7b7; border-radius:14px; padding:16px; text-align:center;">
+        <div style="font-size:1.8rem; margin-bottom:6px;">🏦</div>
+        <div style="font-size:0.72rem; font-weight:700; color:#065f46; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Balance We Hold</div>
+        <div style="font-size:1.5rem; font-weight:700; color:#059669;">₹${ourBalance.toLocaleString('en-IN')}</div>
+        <div style="font-size:0.75rem; color:#065f46; margin-top:4px;">(Customer's advance / deposit)</div>
+        <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-sm" style="background:linear-gradient(135deg,#059669,#065f46);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer;font-size:0.78rem;" onclick="updateCustBalance('${c.id}','ourBalance',1)">+ Add</button>
+          <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer;font-size:0.78rem;" onclick="updateCustBalance('${c.id}','ourBalance',-1)">− Deduct</button>
+        </div>
+      </div>
+      <!-- Box 2: Balance customer owes us -->
+      <div style="background:linear-gradient(135deg,#fff7ed,#fef3c7); border:2px solid #fcd34d; border-radius:14px; padding:16px; text-align:center;">
+        <div style="font-size:1.8rem; margin-bottom:6px;">📋</div>
+        <div style="font-size:0.72rem; font-weight:700; color:#92400e; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Customer Owes Us</div>
+        <div style="font-size:1.5rem; font-weight:700; color:#b45309;">₹${theirBalance.toLocaleString('en-IN')}</div>
+        <div style="font-size:0.75rem; color:#92400e; margin-top:4px;">(Pending / credit given)</div>
+        <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-sm" style="background:linear-gradient(135deg,#d97706,#b45309);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer;font-size:0.78rem;" onclick="updateCustBalance('${c.id}','theirBalance',1)">+ Add</button>
+          <button class="btn-sm" style="background:linear-gradient(135deg,#059669,#065f46);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer;font-size:0.78rem;" onclick="updateCustBalance('${c.id}','theirBalance',-1)">✓ Received</button>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px;background:var(--pink-pale);border-radius:12px">
+      <div style="font-weight:700;color:var(--pink-dark);margin-bottom:8px">💳 Spending Summary</div>
+      <div>Total Visits: <strong>${history.length}</strong></div>
+      <div style="margin-top:4px">Total Spent: <strong>₹${totalSpent.toLocaleString('en-IN')}</strong></div>
+      <div style="margin-top:4px">Avg per Visit: <strong>₹${history.length ? Math.round(totalSpent/history.length) : 0}</strong></div>
+    </div>
+  `;
+  switchTab('history');
+}
+
+function editCustomer() {
+  if (!selectedCustomerId) return;
+  const c = getCustomers().find(cu => cu.id === selectedCustomerId);
+  if (!c) return;
+  document.getElementById('cust-detail-panel').classList.add('hidden');
+  document.getElementById('add-cust-form-panel').classList.remove('hidden');
+  // Update the form header to indicate edit mode
+  document.querySelector('#add-cust-form-panel .card-header').textContent = '✏️ Edit Customer';
+  document.getElementById('new-cust-id').value = c.id;
+  document.getElementById('new-cust-name').value = c.name;
+  document.getElementById('new-cust-email').value = c.email || '';
+  document.getElementById('new-cust-type').value = c.type;
+  document.getElementById('new-cust-balance').value = c.balance || 0;
+  document.getElementById('new-cust-dob').value = c.dob || '';
+  document.getElementById('new-cust-notes').value = c.notes || '';
+  phoneEntries = c.phones ? [...c.phones] : (c.phone ? [{type:'Phone', number:c.phone}] : []);
+  renderPhoneEntries();
+}
+
+// ============================================================
+// DELETE CUSTOMER
+// ============================================================
+function deleteCustomer() {
+  if (!selectedCustomerId) return;
+  const c = getCustomers().find(cu => cu.id === selectedCustomerId);
+  if (!c) return;
+  openConfirmDelete(
+    'Delete Customer?',
+    `Are you sure you want to delete "${c.name}" (${c.id})? All their history will also be removed. This cannot be undone.`,
+    () => {
+      let custs = getCustomers().filter(cu => cu.id !== selectedCustomerId);
+      setCustomers(custs);
+      let history = getHistory().filter(h => h.customerId !== selectedCustomerId);
+      setHistory(history);
+      selectedCustomerId = null;
+      document.getElementById('cust-detail-panel').classList.add('hidden');
+      document.getElementById('add-cust-form-panel').classList.remove('hidden');
+      renderCustomerList();
+      populateCustomerDatalist();
+      updateStats();
+      showToast('🗑️ Customer deleted successfully!');
+    }
+  );
+}
+
+// ============================================================
+// UPDATE CUSTOMER BALANCE (OUR BALANCE / THEIR BALANCE)
+// ============================================================
+function updateCustBalance(custId, field, direction) {
+  const amtStr = prompt(direction > 0 ? 'Enter amount to add (₹):' : 'Enter amount to deduct (₹):');
+  if (!amtStr) return;
+  const amt = parseFloat(amtStr);
+  if (isNaN(amt) || amt <= 0) { showToast('⚠️ Please enter a valid amount!'); return; }
+  const custs = getCustomers();
+  const idx = custs.findIndex(c => c.id === custId);
+  if (idx < 0) return;
+  custs[idx][field] = Math.max(0, (custs[idx][field] || 0) + direction * amt);
+  setCustomers(custs);
+  viewCustomer(custId);
+  switchTab('balance');
+  const label = field === 'ourBalance' ? 'Balance we hold' : 'Customer owes us';
+  showToast(`✅ ${label} updated to ₹${custs[idx][field].toLocaleString('en-IN')}`);
+}
+
+
+function openConfirmDelete(title, msg, onConfirm) {
+  document.getElementById('confirm-delete-title').textContent = title;
+  document.getElementById('confirm-delete-msg').textContent = msg;
+  document.getElementById('confirm-delete-yes-btn').onclick = () => { onConfirm(); closeConfirmDelete(); };
+  document.getElementById('confirm-delete-modal').classList.remove('hidden');
+}
+function closeConfirmDelete() { document.getElementById('confirm-delete-modal').classList.add('hidden'); }
+
+// ============================================================
+// EDIT HISTORY
+// ============================================================
+function openEditHistoryModal(histId) {
+  const history = getHistory();
+  const h = history.find(x => x.id === histId);
+  if (!h) return;
+  document.getElementById('edit-hist-id').value = h.id;
+  document.getElementById('edit-hist-service').value = h.serviceName || '';
+  document.getElementById('edit-hist-amount').value = h.amount || 0;
+  document.getElementById('edit-hist-date').value = h.date ? h.date.split('T')[0] : '';
+  document.getElementById('edit-hist-notes').value = h.notes || '';
+  document.getElementById('edit-history-modal').classList.remove('hidden');
+}
+function closeEditHistoryModal() { document.getElementById('edit-history-modal').classList.add('hidden'); }
+
+function saveHistoryEdit() {
+  const id = document.getElementById('edit-hist-id').value;
+  const history = getHistory();
+  const idx = history.findIndex(h => h.id === id);
+  if (idx < 0) return;
+  history[idx].serviceName = document.getElementById('edit-hist-service').value;
+  history[idx].amount = parseFloat(document.getElementById('edit-hist-amount').value) || 0;
+  history[idx].date = document.getElementById('edit-hist-date').value ? new Date(document.getElementById('edit-hist-date').value).toISOString() : history[idx].date;
+  history[idx].notes = document.getElementById('edit-hist-notes').value;
+  setHistory(history);
+  closeEditHistoryModal();
+  updateStats();
+  showToast('✅ History updated!');
+  if (selectedCustomerId) viewCustomer(selectedCustomerId);
+}
+
+// ============================================================
+// DELETE HISTORY RECORD
+// ============================================================
+function deleteHistoryRecord(histId) {
+  openConfirmDelete(
+    'Delete History Record?',
+    'Are you sure you want to delete this service record? This cannot be undone.',
+    () => {
+      const history = getHistory().filter(h => h.id !== histId);
+      setHistory(history);
+      updateStats();
+      if (selectedCustomerId) viewCustomer(selectedCustomerId);
+      showToast('🗑️ History record deleted!');
+    }
+  );
+}
+
+// ============================================================
+// SERVICE FILTER
+// ============================================================
+function populateServiceFilterDropdown() {
+  const svcs = getServices();
+  const sel = document.getElementById('service-filter-select');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select a service to filter —</option>' +
+    svcs.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+function filterByService() {
+  const svcId = document.getElementById('service-filter-select').value;
+  const resultsEl = document.getElementById('service-filter-results');
+  if (!svcId) { resultsEl.style.display = 'none'; return; }
+  const svc = getServices().find(s => s.id === svcId);
+  if (!svc) return;
+  const history = getHistory();
+  const relevant = history.filter(h => h.serviceId === svcId);
+  // Unique customers
+  const custMap = {};
+  relevant.forEach(h => {
+    if (!custMap[h.customerId]) {
+      custMap[h.customerId] = { name: h.customerName, id: h.customerId, count: 0, total: 0, lastDate: h.date };
+    }
+    custMap[h.customerId].count++;
+    custMap[h.customerId].total += (h.amount || 0);
+    if (new Date(h.date) > new Date(custMap[h.customerId].lastDate)) custMap[h.customerId].lastDate = h.date;
+  });
+  const custList = Object.values(custMap).sort((a,b) => b.count - a.count);
+  const totalRevenue = relevant.reduce((s,h) => s+(h.amount||0), 0);
+
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = `
+    <div class="filter-result-card">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+        <div style="font-size:2rem">${svc.icon}</div>
+        <div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--pink-deep);">${svc.name}</div>
+          <div style="font-size:0.8rem; color:var(--text-mid)">₹${svc.price} per session · ${svc.category}</div>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="filter-stat-badge">👥 ${custList.length} Unique Customers</span>
+          <span class="filter-stat-badge" style="background:linear-gradient(135deg,#059669,#065f46)">💰 ₹${totalRevenue.toLocaleString('en-IN')} Revenue</span>
+          <span class="filter-stat-badge" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">📋 ${relevant.length} Total Sessions</span>
+        </div>
+      </div>
+      ${custList.length ? `
+        <div style="overflow-x:auto">
+          <table class="history-table">
+            <thead><tr><th>#</th><th>Customer</th><th>ID</th><th>Sessions</th><th>Total Spent</th><th>Last Visit</th></tr></thead>
+            <tbody>${custList.map((cu,i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td><strong>${cu.name}</strong></td>
+                <td><span class="info-pill" style="font-size:0.72rem">${cu.id}</span></td>
+                <td>${cu.count}</td>
+                <td>₹${cu.total.toLocaleString('en-IN')}</td>
+                <td>${new Date(cu.lastDate).toLocaleDateString('en-IN')}</td>
+              </tr>
+            `).join('')}</tbody>
+          </table>
+        </div>
+      ` : '<div class="no-data">No history found for this service yet</div>'}
+    </div>
+  `;
+}
+
+function clearServiceFilter() {
+  document.getElementById('service-filter-select').value = '';
+  document.getElementById('service-filter-results').style.display = 'none';
+}
+
+function exportServiceFilterToExcel() {
+  const svcId = document.getElementById('service-filter-select').value;
+  if (!svcId) { showToast('⚠️ Please select a service first!'); return; }
+  const svc = getServices().find(s => s.id === svcId);
+  const history = getHistory().filter(h => h.serviceId === svcId);
+  if (!history.length) { showToast('⚠️ No data to export!'); return; }
+  const rows = [['Customer Name','Customer ID','Service','Amount (₹)','Date','Notes']];
+  history.forEach(h => rows.push([h.customerName, h.customerId, h.serviceName, h.amount||0, new Date(h.date).toLocaleDateString('en-IN'), h.notes||'']));
+  downloadCSV(rows, `${svc.name}_service_report`);
+  showToast('📊 Exported to Excel (CSV)!');
+}
+
+// ============================================================
+// EXPORT TO EXCEL (CSV)
+// ============================================================
+function downloadCSV(rows, filename) {
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function exportCurrentPageToExcel() {
+  const page = currentPage;
+  if (page === 'customers') {
+    const custs = getCustomers();
+    if (!custs.length) { showToast('⚠️ No customers to export!'); return; }
+    const rows = [['Customer ID','Name','Phone','Email','Type','Birthday','Balance (₹)','Notes','Member Since']];
+    custs.forEach(c => rows.push([c.id, c.name, c.phone||'', c.email||'', c.type, c.dob||'', c.balance||0, c.notes||'', new Date(c.createdAt).toLocaleDateString('en-IN')]));
+    downloadCSV(rows, 'customers_export');
+    showToast('📊 Customers exported to Excel!');
+  } else if (page === 'services') {
+    const svcs = getServices();
+    const rows = [['Service ID','Name','Price (₹)','Category','Duration','Icon']];
+    svcs.forEach(s => rows.push([s.id, s.name, s.price, s.category, s.duration, s.icon]));
+    downloadCSV(rows, 'services_export');
+    showToast('📊 Services exported to Excel!');
+  } else if (page === 'billing' || page === 'home') {
+    const history = getHistory();
+    if (!history.length) { showToast('⚠️ No history to export!'); return; }
+    const rows = [['Date','Customer Name','Customer ID','Service','Amount (₹)','Notes']];
+    history.forEach(h => rows.push([new Date(h.date).toLocaleDateString('en-IN'), h.customerName, h.customerId, h.serviceName, h.amount||0, h.notes||'']));
+    downloadCSV(rows, 'billing_history_export');
+    showToast('📊 Billing history exported to Excel!');
+  } else {
+    showToast('ℹ️ Navigate to Customers, Services, or Billing to export!');
+  }
+}
+
+// ============================================================
+// SHARE PAGE
+// ============================================================
+function openShareModal() { document.getElementById('share-modal').classList.remove('hidden'); }
+function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+
+function shareCurrentPage(method) {
+  closeShareModal();
+  const page = currentPage;
+  const pageData = getPageSnapshot(page);
+  const htmlContent = buildShareableHTML(page, pageData);
+
+  if (method === 'download') {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `keerthy_parlour_${page}_${new Date().toISOString().split('T')[0]}.html`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('⬇️ Shareable page downloaded!');
+  } else if (method === 'copy') {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    // Copy a note since we can't create real URLs
+    navigator.clipboard.writeText('Shared from Keerthy\'s Beauty Parlour — Download the file for the full read-only view.').then(() => {
+      showToast('📋 Note copied! Use "Download" to share the file.');
+    }).catch(() => showToast('💡 Use "Download" option to share the page!'));
+  } else if (method === 'whatsapp') {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `keerthy_parlour_${page}_${new Date().toISOString().split('T')[0]}.html`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    const msg = `✨ *Keerthy's Beauty Parlour* — Shared ${page} page (read-only). Check the downloaded file!`;
+    setTimeout(() => window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank'), 800);
+    showToast('💬 File downloaded, opening WhatsApp...');
+  }
+}
+
+function getPageSnapshot(page) {
+  if (page === 'customers') return getCustomers();
+  if (page === 'services') return getServices();
+  if (page === 'billing') return getHistory().slice(-50);
+  if (page === 'home') return { customers: getCustomers(), history: getHistory(), appointments: getAppointments() };
+  return {};
+}
+
+function buildShareableHTML(page, data) {
+  const now = new Date().toLocaleString('en-IN');
+  let bodyContent = '';
+  if (page === 'customers') {
+    bodyContent = `<h2>👩 Customer Details</h2><p style="color:#888;font-size:0.85rem">Exported on ${now}</p>
+    <table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Type</th><th>Email</th><th>Member Since</th></tr></thead><tbody>
+    ${data.map(c=>`<tr><td>${c.id}</td><td><b>${c.name}</b>${c.type==='VIP'?' 👑':''}</td><td>${c.phone||''}</td><td>${c.type}</td><td>${c.email||''}</td><td>${new Date(c.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('')}
+    </tbody></table>`;
+  } else if (page === 'services') {
+    bodyContent = `<h2>✨ Services</h2><p style="color:#888;font-size:0.85rem">Exported on ${now}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px">
+    ${data.map(s=>`<div style="background:#fff;border:2px solid #fce7f3;border-radius:12px;padding:16px;text-align:center"><div style="font-size:2rem">${s.icon}</div><div style="font-weight:700;margin:6px 0">${s.name}</div><div style="color:#be185d;font-weight:600">₹${s.price}</div><div style="font-size:0.78rem;color:#888;margin-top:4px">${s.duration}</div></div>`).join('')}
+    </div>`;
+  } else if (page === 'billing') {
+    bodyContent = `<h2>🧾 Recent Billing History</h2><p style="color:#888;font-size:0.85rem">Exported on ${now}</p>
+    <table><thead><tr><th>Date</th><th>Customer</th><th>Service</th><th>Amount</th><th>Notes</th></tr></thead><tbody>
+    ${data.map(h=>`<tr><td>${new Date(h.date).toLocaleDateString('en-IN')}</td><td>${h.customerName}</td><td>${h.serviceName}</td><td>₹${h.amount||0}</td><td>${h.notes||'-'}</td></tr>`).join('')}
+    </tbody></table>`;
+  } else {
+    const custs = data.customers||[]; const hist = data.history||[]; const appts = data.appointments||[];
+    const today = new Date().toDateString();
+    const todayRev = hist.filter(h=>new Date(h.date).toDateString()===today).reduce((s,h)=>s+(h.amount||0),0);
+    bodyContent = `<h2>✨ Keerthy's Beauty Parlour Dashboard</h2><p style="color:#888;font-size:0.85rem">Snapshot on ${now}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0">
+      <div style="background:linear-gradient(135deg,#be185d,#831843);color:#fff;border-radius:12px;padding:20px;text-align:center"><div style="font-size:2rem">👩</div><div style="font-size:1.8rem;font-weight:700">${custs.length}</div><div>Total Customers</div></div>
+      <div style="background:linear-gradient(135deg,#059669,#065f46);color:#fff;border-radius:12px;padding:20px;text-align:center"><div style="font-size:2rem">💰</div><div style="font-size:1.8rem;font-weight:700">₹${hist.reduce((s,h)=>s+(h.amount||0),0).toLocaleString('en-IN')}</div><div>Total Revenue</div></div>
+      <div style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border-radius:12px;padding:20px;text-align:center"><div style="font-size:2rem">📅</div><div style="font-size:1.8rem;font-weight:700">${appts.filter(a=>new Date(a.date).toDateString()===today).length}</div><div>Today's Appointments</div></div>
+    </div>`;
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Keerthy's Beauty Parlour — Shared View</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#fdf2f8,#ffe4ef);min-height:100vh;color:#3b0a24}
+  .banner{background:linear-gradient(90deg,#831843,#be185d);color:#fff;padding:12px 24px;text-align:center;font-weight:700;font-size:0.9rem;letter-spacing:0.5px}
+  .header{background:linear-gradient(90deg,#831843,#be185d,#f472b6);padding:16px 28px;color:#fff;display:flex;align-items:center;gap:12px}
+  .header h1{font-family:'Playfair Display',serif;font-size:1.4rem}
+  .main{max-width:1100px;margin:0 auto;padding:28px}
+  h2{font-family:'Playfair Display',serif;color:#831843;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(190,24,93,0.1)}
+  th{background:linear-gradient(90deg,#831843,#be185d);color:#fff;padding:10px 14px;text-align:left;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.8px}
+  td{padding:10px 14px;border-bottom:1px solid #fce7f3;font-size:0.9rem}
+  tr:nth-child(even) td{background:#fdf2f8}
+  .no-edit{display:none}</style></head>
+  <body>
+  <div class="banner">🔒 Read-Only View — Shared from Keerthy's Beauty Parlour Dashboard · ${now}</div>
+  <div class="header"><div style="font-size:2rem">💄</div><div><h1>Keerthy's Beauty Parlour</h1><div style="font-size:0.75rem;opacity:0.85;letter-spacing:2px">BEAUTY & WELLNESS · SHARED VIEW</div></div></div>
+  <div class="main">${bodyContent}</div>
+  </body></html>`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+tab+"'"));
+  if (btn) btn.classList.add('active');
+}
+
+// ============================================================
+// CUSTOMER DATALIST
+// ============================================================
+function populateCustomerDatalist() {
+  const custs = getCustomers();
+  const opts = custs.map(c => `<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+  ['cust-datalist4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = opts;
+  });
+  // For billing datalist: include name, ID, and phone as values so any match works
+  const billDL = document.getElementById('bill-cust-datalist');
+  if (billDL) {
+    billDL.innerHTML = custs.map(c =>
+      `<option value="${c.name}">${c.name} (${c.id} · ${c.phone||''})</option>` +
+      `<option value="${c.id}">${c.name} (${c.id})</option>` +
+      (c.phone ? `<option value="${c.phone}">${c.name} (${c.phone})</option>` : '')
+    ).join('');
+  }
+  // Also populate service filter dropdown
+  populateServiceFilterDropdown();
+}
+
+// ============================================================
+// APPOINTMENTS
+// ============================================================
+function openApptModal() {
+  document.getElementById('modal-date').value = new Date().toISOString().split('T')[0];
+  populateServiceDropdowns();
+  document.getElementById('appt-modal').classList.remove('hidden');
+}
+function closeApptModal() { document.getElementById('appt-modal').classList.add('hidden'); }
+
+function saveModalAppt() {
+  const cust = document.getElementById('modal-cust').value.trim();
+  const svc = document.getElementById('modal-svc').value;
+  const date = document.getElementById('modal-date').value;
+  const time = document.getElementById('modal-time').value;
+  const notes = document.getElementById('modal-notes').value.trim();
+  if (!cust || !svc || !date) { showToast('⚠️ Please fill all required fields!'); return; }
+  const svcObj = getServices().find(s => s.id === svc);
+  const appts = getAppointments();
+  appts.push({ id:'A'+Date.now(), customer:cust, serviceId:svc, serviceName:svcObj?svcObj.name:svc, date, time, notes, status:'Waiting' });
+  setAppointments(appts);
+  closeApptModal();
+  showToast('📅 Appointment booked!');
+  if (currentPage === 'home') renderHome();
+  updateStats();
+}
+
+// ============================================================
+// HOME / DASHBOARD
+// ============================================================
+function renderHome() {
+  updateStats();
+  const today = new Date().toDateString();
+  const appts = getAppointments().filter(a => new Date(a.date).toDateString() === today);
+  const el = document.getElementById('home-appt-list');
+  if (!appts.length) { el.innerHTML = '<div class="no-data">No appointments today</div>'; return; }
+  el.innerHTML = appts.map(a => {
+    const isCompleted = a.status === 'Completed';
+    return `
+      <div class="appt-item ${isCompleted ? 'completed' : 'waiting'}">
+        <div class="appt-time">🕐 ${a.time||'--'}</div>
+        <div class="appt-details" style="flex:1">
+          <div class="appt-name">${a.customer}</div>
+          <div class="appt-svc">${a.serviceName}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end">
+          <span class="status-badge ${isCompleted ? 'status-completed' : 'status-waiting'}">
+            ${isCompleted ? '✅ Completed' : '⏳ Waiting'}
+          </span>
+          ${!isCompleted ? `<button class="btn-pink btn-sm" style="font-size:0.72rem;padding:4px 10px" onclick="markCompleted('${a.id}')">Mark Done</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function markCompleted(id) {
+  const appts = getAppointments();
+  const idx = appts.findIndex(a => a.id === id);
+  if (idx > -1) appts[idx].status = 'Completed';
+  setAppointments(appts);
+  renderHome();
+  updateStats();
+  showToast('✅ Appointment marked as completed!');
+}
+
+function updateStats() {
+  const custs = getCustomers();
+  const history = getHistory();
+  const appts = getAppointments();
+  const today = new Date().toDateString();
+  const todaySvcs = history.filter(h => new Date(h.date).toDateString() === today);
+  const todayAppts = appts.filter(a => new Date(a.date).toDateString() === today);
+  const totalRevenue = history.reduce((s, h) => s + (h.amount||0), 0);
+
+  document.getElementById('stat-customers').textContent = custs.length;
+  document.getElementById('stat-today').textContent = todaySvcs.length;
+  document.getElementById('stat-appts').textContent = todayAppts.length;
+  document.getElementById('stat-revenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+
+  // Notification badge = today's appointments count
+  const nb = document.getElementById('notif-badge');
+  if (nb) nb.textContent = todayAppts.length;
+  const ns = document.getElementById('notif-settings-count');
+  if (ns) ns.textContent = todayAppts.length + ' today';
+}
+
+// ============================================================
+// BILLING
+// ============================================================
+let billingSelectedServices = []; // [{id, name, price, icon}]
+let billingCustomer = null;
+
+function renderBillingPage() {
+  const svcs = getServices();
+  const grid = document.getElementById('bill-services-grid');
+  grid.innerHTML = svcs.map(s => `
+    <div class="service-card" id="bill-svc-${s.id}" onclick="toggleBillService('${s.id}')">
+      <div class="svc-check">✓</div>
+      <div class="service-icon">${s.icon}</div>
+      <div class="service-name">${s.name}</div>
+      <div class="service-price">₹${s.price}</div>
+    </div>
+  `).join('');
+  billingSelectedServices = [];
+  billingCustomer = null;
+  generateBill._saved = false;
+  document.getElementById('bill-preview').style.display = 'none';
+  document.getElementById('bill-empty-state').style.display = 'flex';
+  document.getElementById('bill-actions').style.display = 'none';
+  populateCustomerDatalist();
+}
+
+function toggleBillService(id) {
+  const svcs = getServices();
+  const s = svcs.find(sv => sv.id === id);
+  if (!s) return;
+  const idx = billingSelectedServices.findIndex(b => b.id === id);
+  if (idx > -1) {
+    billingSelectedServices.splice(idx, 1);
+    document.getElementById('bill-svc-'+id).classList.remove('selected');
+  } else {
+    billingSelectedServices.push(s);
+    document.getElementById('bill-svc-'+id).classList.add('selected');
+  }
+  updateBillSelectedTags();
+}
+
+function updateBillSelectedTags() {
+  const preview = document.getElementById('bill-selected-preview');
+  const tags = document.getElementById('bill-selected-tags');
+  if (!billingSelectedServices.length) { preview.style.display = 'none'; return; }
+  preview.style.display = 'block';
+  tags.innerHTML = billingSelectedServices.map(s => `
+    <span class="svc-tag">
+      ${s.icon} ${s.name} — ₹${s.price}
+      <span class="remove-tag" onclick="toggleBillService('${s.id}')">×</span>
+    </span>
+  `).join('');
+}
+
+function searchBillCustomer() {
+  const q = document.getElementById('bill-cust-search').value.trim();
+  const infoEl = document.getElementById('bill-cust-info');
+  if (!q) { infoEl.style.display = 'none'; billingCustomer = null; return; }
+  const custs = getCustomers();
+  const ql = q.toLowerCase();
+  // Try exact match first (when selected from datalist), then partial
+  let c = custs.find(cu => cu.name.toLowerCase() === ql || cu.id.toLowerCase() === ql);
+  if (!c) {
+    c = custs.find(cu =>
+      cu.name.toLowerCase().includes(ql) ||
+      cu.id.toLowerCase().includes(ql) ||
+      (cu.phones||[]).some(p => p.number.includes(q)) ||
+      (cu.phone||'').includes(q)
+    );
+  }
+  if (c) {
+    billingCustomer = c;
+    const waNum = (c.phones||[]).find(p => p.type==='WhatsApp')?.number || '';
+    const ourBal = c.ourBalance || 0;
+    infoEl.style.display = 'block';
+    infoEl.innerHTML = `
+      <strong>${c.name}</strong> ${c.type === 'VIP' ? '👑' : ''} &nbsp;
+      <span style="color:var(--text-mid)">${c.id}</span><br>
+      ${(c.phones||[]).map(p => `<span class="phone-type-badge ${p.type==='WhatsApp'?'badge-whatsapp':'badge-phone'}" style="margin-right:6px">${p.type==='WhatsApp'?'💬':'📞'} ${p.number}</span>`).join('')}
+      ${waNum ? '' : '<span style="color:#ef4444;font-size:0.8rem">⚠️ No WhatsApp number saved</span>'}
+      ${ourBal > 0 ? `<div style="margin-top:8px;padding:7px 12px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7;border-radius:8px;font-size:0.85rem;color:#065f46;font-weight:700;">🏦 Balance available: ₹${ourBal.toLocaleString('en-IN')} <span style="font-weight:400;">(will be applied at billing)</span></div>` : ''}
+    `;
+  } else {
+    billingCustomer = null;
+    infoEl.style.display = 'block';
+    infoEl.innerHTML = '<span style="color:#ef4444">⚠️ Customer not found. Please add them first.</span>';
+  }
+}
+
+function generateBill() {
+  if (!billingCustomer) { showToast('⚠️ Please select a valid customer!'); return; }
+  if (!billingSelectedServices.length) { showToast('⚠️ Please select at least one service!'); return; }
+
+  const servicesTotal = billingSelectedServices.reduce((s, sv) => s + sv.price, 0);
+  const ourBal = billingCustomer.ourBalance || 0;
+  const balanceUsed = Math.min(ourBal, servicesTotal);
+  const finalTotal = servicesTotal - balanceUsed;
+  const now = new Date();
+
+  document.getElementById('bill-cust-name-display').textContent = billingCustomer.name + (billingCustomer.type==='VIP' ? ' 👑' : '');
+  document.getElementById('bill-cust-id-display').textContent = billingCustomer.id;
+  document.getElementById('bill-datetime').textContent = now.toLocaleString('en-IN');
+  document.getElementById('bill-items-list').innerHTML = billingSelectedServices.map(s => `
+    <div class="bill-line"><span>${s.icon} ${s.name}</span><span>₹${s.price}</span></div>
+  `).join('') + (balanceUsed > 0 ? `
+    <div class="bill-line" style="color:#059669;font-weight:600;"><span>🏦 Balance Deducted</span><span>− ₹${balanceUsed.toLocaleString('en-IN')}</span></div>
+  ` : '');
+  document.getElementById('bill-total-display').textContent = '₹' + finalTotal.toLocaleString('en-IN');
+
+  document.getElementById('bill-preview').style.display = 'block';
+  document.getElementById('bill-empty-state').style.display = 'none';
+  document.getElementById('bill-actions').style.display = 'block';
+
+  // Deduct used balance from customer record
+  if (balanceUsed > 0) {
+    const custs = getCustomers();
+    const idx = custs.findIndex(c => c.id === billingCustomer.id);
+    if (idx >= 0) {
+      custs[idx].ourBalance = Math.max(0, (custs[idx].ourBalance || 0) - balanceUsed);
+      setCustomers(custs);
+      billingCustomer = custs[idx]; // update reference
+      // Refresh the customer info panel to show updated balance
+      const updatedBal = custs[idx].ourBalance;
+      const waNum = (billingCustomer.phones||[]).find(p => p.type==='WhatsApp')?.number || '';
+      const infoEl = document.getElementById('bill-cust-info');
+      infoEl.innerHTML = `
+        <strong>${billingCustomer.name}</strong> ${billingCustomer.type === 'VIP' ? '👑' : ''} &nbsp;
+        <span style="color:var(--text-mid)">${billingCustomer.id}</span><br>
+        ${(billingCustomer.phones||[]).map(p => `<span class="phone-type-badge ${p.type==='WhatsApp'?'badge-whatsapp':'badge-phone'}" style="margin-right:6px">${p.type==='WhatsApp'?'💬':'📞'} ${p.number}</span>`).join('')}
+        ${waNum ? '' : '<span style="color:#ef4444;font-size:0.8rem">⚠️ No WhatsApp number saved</span>'}
+        ${updatedBal > 0 ? `<div style="margin-top:8px;padding:7px 12px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7;border-radius:8px;font-size:0.85rem;color:#065f46;font-weight:700;">🏦 Remaining balance: ₹${updatedBal.toLocaleString('en-IN')}</div>` : `<div style="margin-top:8px;padding:7px 12px;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;font-size:0.85rem;color:#dc2626;font-weight:600;">✅ Balance fully used (₹0 remaining)</div>`}
+      `;
+    }
+  }
+
+  // Save to history (only if not already saved for this billing session)
+  if (!generateBill._saved) {
+    generateBill._saved = true;
+    const history = getHistory();
+    // Distribute balance deduction proportionally across services
+    billingSelectedServices.forEach((s, i) => {
+      const proportion = servicesTotal > 0 ? s.price / servicesTotal : 0;
+      const serviceBalanceUsed = i === billingSelectedServices.length - 1
+        ? balanceUsed - billingSelectedServices.slice(0, i).reduce((acc, sv) => acc + Math.round(balanceUsed * (sv.price / servicesTotal)), 0)
+        : Math.round(balanceUsed * proportion);
+      const netAmount = s.price - serviceBalanceUsed;
+      history.push({ id:'H'+Date.now()+Math.random(), customerId:billingCustomer.id, customerName:billingCustomer.name, serviceId:s.id, serviceName:s.name, amount:netAmount, date:now.toISOString(), notes: balanceUsed > 0 ? `Billed (₹${balanceUsed} balance applied)` : 'Billed' });
+    });
+    setHistory(history);
+    updateStats();
+    showToast(balanceUsed > 0 ? `🧾 Bill generated! ₹${balanceUsed.toLocaleString('en-IN')} balance applied.` : '🧾 Bill generated successfully!');
+  } else {
+    showToast('🧾 Bill already generated. Clear to start a new bill.');
+  }
+}
+
+function clearBill() {
+  billingSelectedServices = [];
+  billingCustomer = null;
+  generateBill._saved = false;
+  document.querySelectorAll('#bill-services-grid .service-card').forEach(c => c.classList.remove('selected'));
+  updateBillSelectedTags();
+  document.getElementById('bill-cust-search').value = '';
+  document.getElementById('bill-cust-info').style.display = 'none';
+  document.getElementById('bill-preview').style.display = 'none';
+  document.getElementById('bill-empty-state').style.display = 'flex';
+  document.getElementById('bill-actions').style.display = 'none';
+}
+
+function shareBillWhatsApp() {
+  if (!billingCustomer) { showToast('⚠️ No customer selected!'); return; }
+  const waPhone = (billingCustomer.phones||[]).find(p => p.type==='WhatsApp')?.number || billingCustomer.phone;
+  if (!waPhone) { showToast('⚠️ No WhatsApp number found for this customer!'); return; }
+
+  const servicesTotal = billingSelectedServices.reduce((s, sv) => s + sv.price, 0);
+  const ourBal = billingCustomer.ourBalance || 0;
+  const balanceUsed = Math.min(ourBal, servicesTotal);
+  const finalTotal = servicesTotal - balanceUsed;
+  const now = new Date();
+  const serviceLines = billingSelectedServices.map(s => `  ${s.icon} ${s.name}: ₹${s.price}`).join('\n');
+  const msg = `🌸✨ *Keerthy's Beauty Parlour* ✨🌸\n` +
+    `💄 _Beauty & Wellness Centre_\n` +
+    `🌺━━━━━━━━━━━━━━━━━━━━━🌺\n` +
+    `📅 ${now.toLocaleDateString('en-IN')}  ⏰ ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}\n` +
+    `👤 *${billingCustomer.name}* (${billingCustomer.id})\n\n` +
+    `🌸 *Services Availed:*\n${serviceLines}\n` +
+    `🌺━━━━━━━━━━━━━━━━━━━━━🌺\n` +
+    (balanceUsed > 0 ? `🏦 *Balance Applied: − ₹${balanceUsed.toLocaleString('en-IN')}*\n` : '') +
+    `💰 *Total Amount: ₹${finalTotal.toLocaleString('en-IN')}*\n\n` +
+    `💕🌸 Thank you so much for visiting us!\n` +
+    `✨ Your beauty is our passion 🌺\n` +
+    `🙏 We look forward to seeing you again! 💄`;
+
+  const cleaned = waPhone.replace(/\D/g, '');
+  const url = `https://wa.me/${cleaned.startsWith('91') ? '' : '91'}${cleaned}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+  showToast('💬 Opening WhatsApp...');
+}
+
+// ============================================================
+// MINDMAP
+// ============================================================
+function showMindmap() {
+  if (billingSelectedServices.length < 2) { showToast('⚠️ Select at least 2 services to view mindmap!'); return; }
+  renderMindmap();
+  document.getElementById('mindmap-modal').classList.remove('hidden');
+}
+function closeMindmap() { document.getElementById('mindmap-modal').classList.add('hidden'); }
+
+function renderMindmap() {
+  const svcs = billingSelectedServices;
+  const svg = document.getElementById('mindmap-svg');
+  const cx = 330, cy = 210, r = 150;
+  const colors = ['#f472b6','#a78bfa','#34d399','#fbbf24','#60a5fa','#f87171','#4ade80','#fb923c','#e879f9','#38bdf8'];
+  const nodes = svcs.map((s, i) => {
+    const angle = (i / svcs.length) * 2 * Math.PI - Math.PI/2;
+    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), label: s.name, icon: s.icon, color: colors[i % colors.length] };
+  });
+
+  let lineSvg = '';
+  // Connect all to center + cross connect adjacent
+  nodes.forEach(n => {
+    lineSvg += `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="rgba(249,168,212,0.4)" stroke-width="2" stroke-dasharray="4,3"/>`;
+  });
+  for (let i = 0; i < nodes.length; i++) {
+    const next = nodes[(i+1) % nodes.length];
+    lineSvg += `<line x1="${nodes[i].x}" y1="${nodes[i].y}" x2="${next.x}" y2="${next.y}" stroke="rgba(167,139,250,0.35)" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+  }
+
+  let nodesSvg = '';
+  // Center node
+  nodesSvg += `
+    <circle cx="${cx}" cy="${cy}" r="38" fill="#831843" opacity="0.95"/>
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f9a8d4" font-size="11" font-family="Nunito,sans-serif" font-weight="bold">Keerthy's</text>
+    <text x="${cx}" y="${cy+9}" text-anchor="middle" fill="#f9a8d4" font-size="10" font-family="Nunito,sans-serif">Services</text>
+  `;
+  nodes.forEach(n => {
+    nodesSvg += `
+      <circle cx="${n.x}" cy="${n.y}" r="28" fill="${n.color}" opacity="0.9"/>
+      <text x="${n.x}" y="${n.y-2}" text-anchor="middle" fill="#fff" font-size="14">${n.icon}</text>
+      <text x="${n.x}" y="${n.y+14}" text-anchor="middle" fill="#fff" font-size="9" font-family="Nunito,sans-serif" font-weight="600">${n.label.length > 10 ? n.label.substring(0,9)+'…' : n.label}</text>
+    `;
+  });
+
+  svg.innerHTML = lineSvg + nodesSvg;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  document.getElementById('new-cust-id').value = generateCustomerId();
+  populateServiceDropdowns();
+  populateCustomerDatalist();
+  renderHome();
+  updateStats();
+}
+</script>
+</body>
+</html>
